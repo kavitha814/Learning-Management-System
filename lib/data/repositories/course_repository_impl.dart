@@ -1,5 +1,7 @@
 import 'package:lms/core/utils/secure_storage_helper.dart';
 import 'package:lms/data/datasources/isar_datasource.dart';
+import 'package:lms/data/models/course_model.dart';
+import 'package:lms/data/models/lesson_model.dart';
 import 'package:lms/domain/entities/course.dart';
 import 'package:lms/domain/repositories/course_repository.dart';
 
@@ -66,5 +68,26 @@ class CourseRepositoryImpl implements CourseRepository {
     }
     
     return courseModel.toEntity(completedLessonIds: completedList);
+  }
+
+  @override
+  Future<void> createCourse(CourseEntity course) async {
+    final courseModel = CourseModel()
+      ..courseId = course.id
+      ..title = course.title
+      ..description = course.description
+      ..instructor = course.instructor
+      ..category = course.category
+      ..difficulty = course.difficulty
+      ..duration = course.duration
+      ..lessons = course.lessons.map((lesson) {
+        return LessonModel()
+          ..lessonId = lesson.id
+          ..title = lesson.title
+          ..description = lesson.description
+          ..duration = lesson.duration
+          ..videoUrl = lesson.videoUrl;
+      }).toList();
+    await dataSource.saveCourse(courseModel);
   }
 }

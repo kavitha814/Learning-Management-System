@@ -112,3 +112,58 @@ lib/
    flutter build apk --release
    ```
    The output APK will be generated at: `build/app/outputs/flutter-apk/app-release.apk`.
+
+---
+
+## ⚡ Supabase Cloud Integration (Optional)
+
+The application features a production-ready, local-first integration with **Supabase**. If you plug in your Supabase credentials, the app will dynamically swap its data source from local Isar to the Supabase Cloud, and synchronize course entries automatically.
+
+### 1. Setup Supabase Tables
+Run the following SQL script inside your Supabase project's **SQL Editor** to create the required tables:
+
+```sql
+-- Create Courses Table
+create table public.courses (
+  id text primary key,
+  title text not null,
+  description text not null,
+  instructor text not null,
+  category text not null,
+  difficulty text not null,
+  duration text not null,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+-- Create Lessons Table
+create table public.lessons (
+  id text primary key,
+  course_id text references public.courses(id) on delete cascade not null,
+  title text not null,
+  description text not null,
+  duration text not null,
+  video_url text not null,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+-- Enable Row Level Security (RLS) or public access
+alter table public.courses enable row level security;
+alter table public.lessons enable row level security;
+
+create policy "Allow public read access to courses" on public.courses for select using (true);
+create policy "Allow public read access to lessons" on public.lessons for select using (true);
+create policy "Allow public insert access to courses" on public.courses for insert with check (true);
+create policy "Allow public insert access to lessons" on public.lessons for insert with check (true);
+```
+
+### 2. Add Credentials
+Open `lib/core/constants/secrets.dart` and replace the placeholder values with your Supabase URL and Anon Key:
+
+```dart
+class SupabaseSecrets {
+  static const String url = 'https://your-project-id.supabase.co';
+  static const String anonKey = 'your-anon-key-here';
+}
+```
+
+The app will detect the credentials, initialize Supabase on boot, swap the provider data sources automatically, and sync newly published courses to the cloud database!

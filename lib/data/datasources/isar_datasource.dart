@@ -95,6 +95,12 @@ class IsarDatasource {
     });
   }
 
+  Future<void> saveCourse(CourseModel course) async {
+    await isar.writeTxn(() async {
+      await isar.courseModels.put(course);
+    });
+  }
+
   // Prepopulation
   Future<void> prepopulateCourses(String jsonAssetString) async {
     final count = await isar.courseModels.count();

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:lms/core/constants/secrets.dart';
 import 'package:lms/core/theme/app_theme.dart';
 import 'package:lms/data/datasources/isar_datasource.dart';
 import 'package:lms/presentation/auth/splash_screen.dart';
@@ -7,6 +9,15 @@ import 'package:lms/presentation/providers.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Supabase conditionally (only if credentials are provided)
+  if (SupabaseSecrets.url != 'YOUR_SUPABASE_URL' &&
+      SupabaseSecrets.anonKey != 'YOUR_SUPABASE_ANON_KEY') {
+    await Supabase.initialize(
+      url: SupabaseSecrets.url,
+      anonKey: SupabaseSecrets.anonKey,
+    );
+  }
 
   // Initialize Isar local database
   final datasource = await IsarDatasource.getInstance();

@@ -99,6 +99,12 @@ class MockCourseRepository implements CourseRepository {
     courses[courseIndex] = updatedCourse;
     return updatedCourse;
   }
+
+  @override
+  Future<void> createCourse(CourseEntity course) async {
+    if (throwError) throw Exception('Create failed');
+    courses.add(course);
+  }
 }
 
 void main() {
@@ -257,6 +263,23 @@ void main() {
 
       expect(revertedCourse.lessons[0].isCompleted, isFalse);
       expect(revertedCourse.progress, 0.0);
+    });
+
+    test('should create a new course and add it to catalog', () async {
+      final newCourse = CourseEntity(
+        id: 'c2',
+        title: 'Course 2',
+        description: 'Desc 2',
+        instructor: 'Instructor 2',
+        duration: '5 hours',
+        category: 'Marketing',
+        difficulty: 'Intermediate',
+        lessons: [],
+      );
+
+      await mockCourseRepository.createCourse(newCourse);
+      expect(mockCourseRepository.courses.length, 2);
+      expect(mockCourseRepository.courses.last.title, 'Course 2');
     });
   });
 }

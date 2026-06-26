@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lms/core/theme/app_theme.dart';
 import 'package:lms/domain/entities/user.dart';
+import 'package:lms/presentation/admin/admin_screen.dart';
 import 'package:lms/presentation/auth/auth_controller.dart';
 import 'package:lms/presentation/auth/auth_screen.dart';
 import 'package:lms/presentation/dashboard/courses_controller.dart';
@@ -236,6 +237,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 },
                 activeColor: Colors.white,
                 activeTrackColor: AppTheme.primaryStart,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Admin Portal row
+            GestureDetector(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AdminScreen()),
+                );
+              },
+              child: _InfoRow(
+                icon: Icons.admin_panel_settings_rounded,
+                label: 'Control Center',
+                value: 'Admin Portal',
+                isDark: isDark,
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppTheme.primaryStart),
               ),
             ),
 

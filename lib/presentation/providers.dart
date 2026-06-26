@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:lms/core/constants/secrets.dart';
 import 'package:lms/data/datasources/isar_datasource.dart';
 import 'package:lms/data/repositories/auth_repository_impl.dart';
 import 'package:lms/data/repositories/course_repository_impl.dart';
+import 'package:lms/data/repositories/mock_api_course_repository_impl.dart';
+import 'package:lms/data/repositories/supabase_course_repository_impl.dart';
 import 'package:lms/domain/repositories/auth_repository.dart';
 import 'package:lms/domain/repositories/course_repository.dart';
 import 'package:lms/domain/usecases/auth_usecases.dart';
@@ -15,6 +19,18 @@ final isarDatasourceProvider = Provider<IsarDatasource>((ref) {
   throw UnimplementedError('Override this in main()');
 });
 
+final supabaseClientProvider = Provider<SupabaseClient?>((ref) {
+  if (SupabaseSecrets.url != 'YOUR_SUPABASE_URL' &&
+      SupabaseSecrets.anonKey != 'YOUR_SUPABASE_ANON_KEY') {
+    try {
+      return Supabase.instance.client;
+    } catch (_) {
+      return null;
+    }
+  }
+  return null;
+});
+
 // ─── Repositories ─────────────────────────────────────────────────────────────
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -22,7 +38,20 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 });
 
 final courseRepositoryProvider = Provider<CourseRepository>((ref) {
+  final supabaseClient = ref.watch(supabaseClientProvider);
+  if (supabaseClient != null) {
+    // Option C: Real Supabase Cloud Database (Active when credentials are set)
+    return SupabaseCourseRepositoryImpl(
+      supabase: supabaseClient,
+      isarDataSource: ref.watch(isarDatasourceProvider),
+    );
+  }
+
+  // Option A: Local Isar Database (Active by Default)
   return CourseRepositoryImpl(ref.watch(isarDatasourceProvider));
+
+  // Option B: Simulated Remote Cloud API (Uncomment to swap)
+  // return MockApiCourseRepositoryImpl();
 });
 
 // ─── Use Cases ────────────────────────────────────────────────────────────────
