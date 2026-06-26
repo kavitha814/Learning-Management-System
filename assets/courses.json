@@ -1,0 +1,162 @@
+[
+  {
+    "id": "course_001",
+    "title": "Introduction to Flutter & Dart",
+    "description": "Learn the fundamentals of building cross-platform mobile applications using Flutter and Dart. Build beautiful user interfaces, manage state, and deploy to Android and iOS.",
+    "instructor": "Dr. Sarah Jenkins",
+    "category": "Software Engineering",
+    "difficulty": "Beginner",
+    "duration": "12 hours",
+    "lessons": [
+      {
+        "id": "lesson_101",
+        "title": "Welcome & Setup",
+        "description": "Install the Flutter SDK, set up your development environment, and run your very first hello-world app.",
+        "duration": "15 min",
+        "videoUrl": "assets/videos/welcome.mp4"
+      },
+      {
+        "id": "lesson_102",
+        "title": "Dart Language Basics",
+        "description": "Understand variables, functions, collections, object-oriented concepts, and null-safety in Dart.",
+        "duration": "45 min",
+        "videoUrl": "assets/videos/dart_basics.mp4"
+      },
+      {
+        "id": "lesson_103",
+        "title": "Stateless vs Stateful Widgets",
+        "description": "Learn how the widget tree works, how to construct layouts, and when to use Stateless vs Stateful widgets.",
+        "duration": "30 min",
+        "videoUrl": "assets/videos/widgets.mp4"
+      },
+      {
+        "id": "lesson_104",
+        "title": "Building Responsive Layouts",
+        "description": "Discover MediaQuery, LayoutBuilder, and flex layouts to ensure your app looks great on all screens.",
+        "duration": "40 min",
+        "videoUrl": "assets/videos/responsive.mp4"
+      }
+    ]
+  },
+  {
+    "id": "course_002",
+    "title": "Mastering State Management with Riverpod",
+    "description": "Take your state management skills to the next level. Explore Providers, Notifiers, AsyncNotifiers, and how to structure your business logic cleanly.",
+    "instructor": "Alex Rivera",
+    "category": "Software Engineering",
+    "difficulty": "Intermediate",
+    "duration": "8 hours",
+    "lessons": [
+      {
+        "id": "lesson_201",
+        "title": "Introduction to Riverpod",
+        "description": "Why Riverpod? Setup, ProviderScope, and accessing your first basic provider.",
+        "duration": "20 min",
+        "videoUrl": "assets/videos/intro_riverpod.mp4"
+      },
+      {
+        "id": "lesson_202",
+        "title": "Notifier & AsyncNotifier",
+        "description": "Learn how to manage read-write state and fetch asynchronous data seamlessly.",
+        "duration": "50 min",
+        "videoUrl": "assets/videos/notifiers.mp4"
+      },
+      {
+        "id": "lesson_203",
+        "title": "Clean Architecture Integration",
+        "description": "Decouple your repository and state controllers using Riverpod's dependency injection.",
+        "duration": "45 min",
+        "videoUrl": "assets/videos/clean_arch.mp4"
+      }
+    ]
+  },
+  {
+    "id": "course_003",
+    "title": "UX/UI Design Systems for Mobile",
+    "description": "Design premium mobile user experiences. Learn typography, color theory, spacing systems, and how to create cohesive component libraries in Flutter.",
+    "instructor": "Mia Sterling",
+    "category": "Design",
+    "difficulty": "All Levels",
+    "duration": "6 hours",
+    "lessons": [
+      {
+        "id": "lesson_301",
+        "title": "Mobile Typography & Grid Systems",
+        "description": "Understanding scaling, line heights, and configuring Outfit or Inter fonts on a baseline grid.",
+        "duration": "25 min",
+        "videoUrl": "assets/videos/design_typography.mp4"
+      },
+      {
+        "id": "lesson_302",
+        "title": "Color Harmony & Dark Mode",
+        "description": "Create accessible color palettes with high-contrast modes, rich glassmorphism, and custom gradients.",
+        "duration": "35 min",
+        "videoUrl": "assets/videos/design_colors.mp4"
+      },
+      {
+        "id": "lesson_303",
+        "title": "Micro-Animations & Transitions",
+        "description": "Add subtle motion feedback, hero animations, and smooth route transitions to wow your users.",
+        "duration": "30 min",
+        "videoUrl": "assets/videos/design_motion.mp4"
+      }
+    ]
+  },
+  {
+    "id": "course_004",
+    "title": "AI-Driven Product Management",
+    "description": "Understand how to build, ship, and scale artificial intelligence products. Covers prompt engineering, LLM APIs, agents, and UX design for AI features.",
+    "instructor": "Vikram Patel",
+    "category": "Artificial Intelligence",
+    "difficulty": "Advanced",
+    "duration": "10 hours",
+    "lessons": [
+      {
+        "id": "lesson_401",
+        "title": "Understanding LLMs and Embeddings",
+        "description": "Core concepts of transformer architectures, tokenization, vector databases, and semantic search.",
+        "duration": "40 min",
+        "videoUrl": "assets/videos/ai_intro.mp4"
+      },
+      {
+        "id": "lesson_402",
+        "title": "UX Patterns for Copilots and Agents",
+        "description": "How to design conversational interfaces, stream responses, and build user trust in agentic environments.",
+        "duration": "45 min",
+        "videoUrl": "assets/videos/ai_ux.mp4"
+      },
+      {
+        "id": "lesson_403",
+        "title": "Measuring AI Product Metrics",
+        "description": "How to evaluate latency, token costs, hallucination rates, and user engagement metrics.",
+        "duration": "35 min",
+        "videoUrl": "assets/videos/ai_metrics.mp4"
+      }
+    ]
+  },
+  {
+    "id": "course_005",
+    "title": "Growth Hacking for Mobile Apps",
+    "description": "Accelerate user acquisition, optimize app store listing, master push notification strategies, and design loop-based referral programs.",
+    "instructor": "Chloe Dupont",
+    "category": "Marketing",
+    "difficulty": "Beginner",
+    "duration": "5 hours",
+    "lessons": [
+      {
+        "id": "lesson_501",
+        "title": "App Store Optimization (ASO)",
+        "description": "Keywords search patterns, screenshots layouts that convert, and localized ratings management.",
+        "duration": "30 min",
+        "videoUrl": "assets/videos/marketing_aso.mp4"
+      },
+      {
+        "id": "lesson_502",
+        "title": "Push Notification Engagement Loops",
+        "description": "A/B testing copies, scheduling routines, and avoiding churn due to spam fatigue.",
+        "duration": "25 min",
+        "videoUrl": "assets/videos/marketing_push.mp4"
+      }
+    ]
+  }
+]
