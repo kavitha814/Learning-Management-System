@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lms/core/theme/app_theme.dart';
-import 'package:lms/domain/usecases/auth_usecases.dart';
 import 'package:lms/presentation/auth/auth_screen.dart';
 import 'package:lms/presentation/dashboard/dashboard_screen.dart';
+import 'package:lms/presentation/admin/admin_dashboard_screen.dart';
 import 'package:lms/presentation/providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -45,9 +45,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     if (!mounted) return;
     if (hasSession) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const DashboardScreen()),
-      );
+      final currentUser = await ref.read(getCurrentUserUseCaseProvider)();
+      if (currentUser != null && currentUser.role == 'admin') {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
+        );
+      } else {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const DashboardScreen()),
+        );
+      }
     } else {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const AuthScreen()),

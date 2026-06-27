@@ -33,6 +33,7 @@ class MockAuthRepository implements AuthRepository {
       email: email,
       fullName: 'Mock User',
       joinedAt: DateTime.now(),
+      role: 'student',
     );
     sessionValid = true;
     return currentUser!;
@@ -45,13 +46,14 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<UserEntity> signUp(String email, String password, String fullName) async {
+  Future<UserEntity> signUp(String email, String password, String fullName, {String role = 'student'}) async {
     if (throwError) throw Exception('Signup failed');
     currentUser = UserEntity(
       id: 'mock_user_id',
       email: email,
       fullName: fullName,
       joinedAt: DateTime.now(),
+      role: role,
     );
     sessionValid = true;
     return currentUser!;
@@ -146,6 +148,7 @@ void main() {
         email: 'test@example.com',
         fullName: 'Test User',
         joinedAt: DateTime.now(),
+        role: 'student',
       );
       mockAuthRepository.sessionValid = true;
 
@@ -160,6 +163,7 @@ void main() {
         email: 'test@example.com',
         fullName: 'Test User',
         joinedAt: DateTime.now(),
+        role: 'student',
       );
       mockAuthRepository.currentUser = mockUser;
 

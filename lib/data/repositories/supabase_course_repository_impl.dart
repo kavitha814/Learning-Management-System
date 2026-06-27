@@ -184,6 +184,18 @@ class SupabaseCourseRepositoryImpl implements CourseRepository {
     progress.completedLessonIds = completedList;
     await isarDataSource.saveProgress(progress);
 
+    try {
+      await supabase.from('user_progress').upsert({
+        'id': '${userId}_$courseId',
+        'user_id': userId,
+        'course_id': courseId,
+        'completed_lesson_ids': completedList,
+        'updated_at': DateTime.now().toIso8601String(),
+      });
+    } catch (_) {
+      // Ignore network errors to allow offline usage
+    }
+
     final course = await getCourseById(courseId);
     if (course == null) {
       throw Exception('Course not found');

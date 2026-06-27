@@ -25,6 +25,7 @@ void main() async {
   // Pre-populate courses from bundled JSON asset (only runs on first launch)
   final coursesJson = await loadCoursesJsonAsset();
   await datasource.prepopulateCourses(coursesJson);
+  await datasource.prepopulateUsers();
 
   runApp(
     ProviderScope(

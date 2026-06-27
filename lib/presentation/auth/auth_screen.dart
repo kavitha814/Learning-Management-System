@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lms/core/theme/app_theme.dart';
 import 'package:lms/presentation/auth/auth_controller.dart';
 import 'package:lms/presentation/dashboard/dashboard_screen.dart';
+import 'package:lms/presentation/admin/admin_dashboard_screen.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -14,6 +15,7 @@ class AuthScreen extends ConsumerStatefulWidget {
 class _AuthScreenState extends ConsumerState<AuthScreen>
     with TickerProviderStateMixin {
   bool _isLogin = true;
+  bool _isTeacher = false;
   late AnimationController _slideController;
   late Animation<Offset> _slideAnimation;
 
@@ -68,13 +70,30 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
         _emailController.text.trim(),
         _passwordController.text,
         _nameController.text.trim(),
+        role: _isTeacher ? 'admin' : 'student',
       );
     }
 
     if (success && mounted) {
+      final user = ref.read(authProvider).user;
+      if (user != null) {
+        final expectedRole = _isTeacher ? 'admin' : 'student';
+        if (user.role != expectedRole) {
+          await notifier.logout();
+          ref.read(authProvider.notifier).setError(
+            _isTeacher
+                ? 'This account is registered as a Student. Please use the Student login.'
+                : 'This account is registered as a Teacher. Please use the Teacher login.',
+          );
+          return;
+        }
+      }
+
+      final destination = _isTeacher ? const AdminDashboardScreen() : const DashboardScreen();
+
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
-          pageBuilder: (_, __, ___) => const DashboardScreen(),
+          pageBuilder: (_, __, ___) => destination,
           transitionsBuilder: (_, animation, __, child) {
             return FadeTransition(opacity: animation, child: child);
           },
@@ -142,6 +161,84 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                 ),
 
                 const SizedBox(height: 40),
+
+                // Portal Segmented Tab
+                Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: isDark ? AppTheme.darkSurface : AppTheme.lightCard,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            if (_isTeacher) {
+                              setState(() {
+                                _isTeacher = false;
+                              });
+                              ref.read(authProvider.notifier).resetError();
+                            }
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              gradient: !_isTeacher ? AppTheme.primaryGradient : null,
+                            ),
+                            child: Text(
+                              'Student Portal',
+                              style: TextStyle(
+                                  fontFamily: 'Outfit',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: !_isTeacher
+                                      ? Colors.white
+                                      : (isDark ? Colors.white60 : Colors.black54)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            if (!_isTeacher) {
+                              setState(() {
+                                _isTeacher = true;
+                              });
+                              ref.read(authProvider.notifier).resetError();
+                            }
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              gradient: _isTeacher ? AppTheme.primaryGradient : null,
+                            ),
+                            child: Text(
+                              'Teacher Portal',
+                              style: TextStyle(
+                                  fontFamily: 'Outfit',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: _isTeacher
+                                      ? Colors.white
+                                      : (isDark ? Colors.white60 : Colors.black54)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 32),
 
                 // Form
                 SlideTransition(

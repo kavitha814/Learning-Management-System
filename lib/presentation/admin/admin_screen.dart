@@ -170,7 +170,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       backgroundColor: isDark ? AppTheme.darkBg : AppTheme.lightBg,
       appBar: AppBar(
         title: const Text(
-          'Admin Dashboard',
+          'Add New Course',
           style: TextStyle(fontFamily: 'Outfit', fontWeight: FontWeight.bold),
         ),
         backgroundColor: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,

@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lms/core/theme/app_theme.dart';
 import 'package:lms/domain/entities/user.dart';
 import 'package:lms/presentation/providers.dart';
 
@@ -52,11 +50,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<bool> signUp(String email, String password, String fullName) async {
+  Future<bool> signUp(String email, String password, String fullName, {String role = 'student'}) async {
     state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
     try {
       final useCase = ref.read(signUpUseCaseProvider);
-      final user = await useCase(email, password, fullName);
+      final user = await useCase(email, password, fullName, role: role);
       state = state.copyWith(status: AuthStatus.success, user: user);
       return true;
     } catch (e) {
@@ -76,6 +74,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   void resetError() {
     state = state.copyWith(status: AuthStatus.idle, errorMessage: null);
+  }
+
+  void setError(String message) {
+    state = state.copyWith(status: AuthStatus.error, errorMessage: message);
   }
 }
 

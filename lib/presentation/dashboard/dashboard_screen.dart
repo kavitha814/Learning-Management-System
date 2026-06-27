@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lms/core/constants/app_constants.dart';
@@ -18,17 +19,29 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   int _selectedNavIndex = 0;
   final _searchController = TextEditingController();
+  StreamSubscription? _coursesSub;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(coursesProvider.notifier).loadCourses();
+      _subscribeRealtime();
     });
+  }
+
+  void _subscribeRealtime() {
+    final supabase = ref.read(supabaseClientProvider);
+    if (supabase != null) {
+      _coursesSub = supabase.from('courses').stream(primaryKey: ['id']).listen((_) {
+        ref.read(coursesProvider.notifier).loadCourses();
+      });
+    }
   }
 
   @override
   void dispose() {
+    _coursesSub?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -129,6 +142,7 @@ class _CoursesPage extends ConsumerWidget {
                   const SizedBox(height: 20),
                   _buildCategoryChips(context, ref),
                   const SizedBox(height: 24),
+                  _buildContinueLearning(context, ref),
                   _buildSectionTitle(context),
                   const SizedBox(height: 16),
                 ],
@@ -357,6 +371,38 @@ class _CoursesPage extends ConsumerWidget {
       ],
     );
   }
+
+  Widget _buildContinueLearning(BuildContext context, WidgetRef ref) {
+    final inProgressCourses = coursesState.courses
+        .where((c) => c.progress > 0 && c.progress < 1)
+        .toList();
+
+    if (inProgressCourses.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Continue Learning',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 130,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: inProgressCourses.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final course = inProgressCourses[index];
+              return _ContinueLearningCard(course: course, isDark: isDark);
+            },
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
 }
 
 class _CourseCard extends StatelessWidget {
@@ -408,13 +454,30 @@ class _CourseCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                height: 120,
+                child: Image.asset(
+                  'assets/course_cover.png',
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Row(
+                    children: [
                   // Category badge
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -577,8 +640,10 @@ class _CourseCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      ],
+    ),
+  ),
+);
   }
 }
 
@@ -631,6 +696,126 @@ class _NavItem extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ContinueLearningCard extends StatelessWidget {
+  final CourseEntity course;
+  final bool isDark;
+
+  const _ContinueLearningCard({required this.course, required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CourseDetailsScreen(courseId: course.id),
+          ),
+        );
+      },
+      child: Container(
+        width: 240,
+        decoration: BoxDecoration(
+          color: isDark ? AppTheme.darkCard : AppTheme.lightSurface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.15 : 0.04),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Stack(
+            children: [
+              Image.asset(
+                'assets/course_cover.png',
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.black.withOpacity(0.85),
+                      Colors.black.withOpacity(0.2),
+                      Colors.transparent,
+                    ],
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      course.title,
+                      style: const TextStyle(
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: Colors.white,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${course.lessons.where((l) => l.isCompleted).length} of ${course.lessons.length} lessons',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 11,
+                        color: Colors.white.withOpacity(0.8),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(2),
+                            child: LinearProgressIndicator(
+                              value: course.progress,
+                              backgroundColor: Colors.white24,
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppTheme.primaryStart,
+                              ),
+                              minHeight: 4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${course.progressPercentage}%',
+                          style: const TextStyle(
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

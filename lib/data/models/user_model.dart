@@ -13,6 +13,7 @@ class UserModel {
   late String passwordHash;
   late String fullName;
   late DateTime joinedAt;
+  late String role;
 
   UserEntity toEntity() {
     return UserEntity(
@@ -20,6 +21,7 @@ class UserModel {
       email: email,
       fullName: fullName,
       joinedAt: joinedAt,
+      role: role,
     );
   }
 }

@@ -242,21 +242,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
             const SizedBox(height: 12),
 
-            // Admin Portal row
-            GestureDetector(
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AdminScreen()),
-                );
-              },
-              child: _InfoRow(
-                icon: Icons.admin_panel_settings_rounded,
-                label: 'Control Center',
-                value: 'Admin Portal',
-                isDark: isDark,
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppTheme.primaryStart),
+            // Admin Portal row (only visible to admins/teachers)
+            if (_user != null && _user!.role == 'admin') ...[
+              GestureDetector(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AdminScreen()),
+                  );
+                },
+                child: _InfoRow(
+                  icon: Icons.admin_panel_settings_rounded,
+                  label: 'Control Center',
+                  value: 'Admin Portal',
+                  isDark: isDark,
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppTheme.primaryStart),
+                ),
               ),
-            ),
+              const SizedBox(height: 12),
+            ],
 
             const SizedBox(height: 32),
 

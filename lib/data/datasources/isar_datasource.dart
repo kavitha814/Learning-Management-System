@@ -44,19 +44,93 @@ class IsarDatasource {
     return await isar.userModels.get(id);
   }
 
-  Future<UserModel> createUser(String email, String password, String fullName) async {
+  Future<UserModel> createUser(String email, String password, String fullName, {String role = 'student'}) async {
     final hashedPassword = hashPassword(password);
     final newUser = UserModel()
       ..email = email
       ..passwordHash = hashedPassword
       ..fullName = fullName
-      ..joinedAt = DateTime.now();
+      ..joinedAt = DateTime.now()
+      ..role = role;
 
     await isar.writeTxn(() async {
       await isar.userModels.put(newUser);
     });
     
     return newUser;
+  }
+
+  // Pre-populate seed users and sample progress
+  Future<void> prepopulateUsers() async {
+    final count = await isar.userModels.count();
+    if (count > 0) return; // Already populated
+
+    // Create a student 1
+    final student1 = UserModel()
+      ..email = 'student@learnhub.com'
+      ..passwordHash = hashPassword('student123')
+      ..fullName = 'Kavitha Ramesh'
+      ..joinedAt = DateTime.now().subtract(const Duration(days: 5))
+      ..role = 'student';
+
+    // Create a student 2
+    final student2 = UserModel()
+      ..email = 'student2@learnhub.com'
+      ..passwordHash = hashPassword('student123')
+      ..fullName = 'Arun Kumar'
+      ..joinedAt = DateTime.now().subtract(const Duration(days: 3))
+      ..role = 'student';
+
+    // Create an admin (teacher)
+    final admin = UserModel()
+      ..email = 'teacher@learnhub.com'
+      ..passwordHash = hashPassword('teacher123')
+      ..fullName = 'Dr. Rajesh Kumar'
+      ..joinedAt = DateTime.now().subtract(const Duration(days: 10))
+      ..role = 'admin';
+
+    await isar.writeTxn(() async {
+      await isar.userModels.putAll([student1, student2, admin]);
+    });
+
+    // Create progress records for student1
+    final progress1 = UserProgressModel()
+      ..userId = student1.id.toString()
+      ..courseId = 'course_001'
+      ..completedLessonIds = ['lesson_101', 'lesson_102'];
+
+    final progress2 = UserProgressModel()
+      ..userId = student1.id.toString()
+      ..courseId = 'course_002'
+      ..completedLessonIds = ['lesson_201'];
+
+    // Create progress records for student2
+    final progress3 = UserProgressModel()
+      ..userId = student2.id.toString()
+      ..courseId = 'course_001'
+      ..completedLessonIds = ['lesson_101', 'lesson_102', 'lesson_103', 'lesson_104'];
+
+    final progress4 = UserProgressModel()
+      ..userId = student2.id.toString()
+      ..courseId = 'course_003'
+      ..completedLessonIds = ['lesson_301'];
+
+    await isar.writeTxn(() async {
+      await isar.userProgressModels.putAll([progress1, progress2, progress3, progress4]);
+    });
+  }
+
+  // Admin Tracking helper queries
+  Future<List<UserModel>> getStudents() async {
+    return await isar.userModels.filter().roleEqualTo('student').findAll();
+  }
+
+  Future<List<UserProgressModel>> getAllProgress() async {
+    return await isar.userProgressModels.where().findAll();
+  }
+
+  Future<List<UserProgressModel>> getProgressForUser(String userId) async {
+    return await isar.userProgressModels.filter().userIdEqualTo(userId).findAll();
   }
 
   // Course queries

@@ -6,7 +6,6 @@ import 'package:lms/core/constants/secrets.dart';
 import 'package:lms/data/datasources/isar_datasource.dart';
 import 'package:lms/data/repositories/auth_repository_impl.dart';
 import 'package:lms/data/repositories/course_repository_impl.dart';
-import 'package:lms/data/repositories/mock_api_course_repository_impl.dart';
 import 'package:lms/data/repositories/supabase_course_repository_impl.dart';
 import 'package:lms/domain/repositories/auth_repository.dart';
 import 'package:lms/domain/repositories/course_repository.dart';
@@ -34,7 +33,10 @@ final supabaseClientProvider = Provider<SupabaseClient?>((ref) {
 // ─── Repositories ─────────────────────────────────────────────────────────────
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return AuthRepositoryImpl(ref.watch(isarDatasourceProvider));
+  return AuthRepositoryImpl(
+    ref.watch(isarDatasourceProvider),
+    ref.watch(supabaseClientProvider),
+  );
 });
 
 final courseRepositoryProvider = Provider<CourseRepository>((ref) {

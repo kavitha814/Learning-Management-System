@@ -6,8 +6,8 @@ class SignUpUseCase {
 
   SignUpUseCase(this.repository);
 
-  Future<UserEntity> call(String email, String password, String fullName) {
-    return repository.signUp(email, password, fullName);
+  Future<UserEntity> call(String email, String password, String fullName, {String role = 'student'}) {
+    return repository.signUp(email, password, fullName, role: role);
   }
 }
 

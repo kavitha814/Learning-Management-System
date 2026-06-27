@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lms/core/utils/secure_storage_helper.dart';
 import 'package:lms/data/datasources/isar_datasource.dart';
 import 'package:lms/data/models/user_model.dart';
@@ -6,18 +7,33 @@ import 'package:lms/domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final IsarDatasource dataSource;
+  final SupabaseClient? supabase;
   UserEntity? _currentUser;
 
-  AuthRepositoryImpl(this.dataSource);
+  AuthRepositoryImpl(this.dataSource, this.supabase);
 
   @override
-  Future<UserEntity> signUp(String email, String password, String fullName) async {
+  Future<UserEntity> signUp(String email, String password, String fullName, {String role = 'student'}) async {
     final existingUser = await dataSource.getUserByEmail(email);
     if (existingUser != null) {
       throw Exception('An account with this email already exists.');
     }
 
-    final newUser = await dataSource.createUser(email, password, fullName);
+    final newUser = await dataSource.createUser(email, password, fullName, role: role);
+
+    if (supabase != null) {
+      try {
+        await supabase!.from('profiles').upsert({
+          'id': newUser.id.toString(),
+          'email': email,
+          'full_name': fullName,
+          'role': role,
+          'joined_at': newUser.joinedAt.toIso8601String(),
+        });
+      } catch (_) {
+        // Network errors shouldn't block local experience
+      }
+    }
     
     // Auto login
     final userEntity = newUser.toEntity();
@@ -32,7 +48,30 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserEntity> login(String email, String password) async {
-    final userModel = await dataSource.getUserByEmail(email);
+    UserModel? userModel = await dataSource.getUserByEmail(email);
+
+    if (userModel == null && supabase != null) {
+      try {
+        final cloudProfile = await supabase!
+            .from('profiles')
+            .select()
+            .eq('email', email)
+            .maybeSingle();
+
+        if (cloudProfile != null) {
+          // Sync profile to local Isar DB
+          userModel = await dataSource.createUser(
+            email,
+            password,
+            cloudProfile['full_name']?.toString() ?? '',
+            role: cloudProfile['role']?.toString() ?? 'student',
+          );
+        }
+      } catch (_) {
+        // ignore cloud fetch error and throw local error
+      }
+    }
+
     if (userModel == null) {
       throw Exception('Invalid email or password.');
     }
